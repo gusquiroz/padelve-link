@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitación a PadelVE</title>
+<meta name="description" content="Te invitaron a un torneo en PadelVE">
+<meta property="og:title" content="Te invitaron a un torneo en PadelVE">
+<meta property="og:description" content="Toca para unirte desde la app">
+<meta name="robots" content="noindex">
+<style>
+  :root { --azul: #1a3cff; --tinta: #0a0d1f; --gris: #6b7096; --fondo: #f5f6fa; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--tinta); min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: var(--azul); color: white; padding: 22px 20px; font-weight: 800; letter-spacing: 3px; font-size: 18px; }
+  main { flex: 1; padding: 28px 20px; max-width: 460px; width: 100%; margin: 0 auto; }
+  h1 { font-size: 24px; line-height: 1.2; margin-bottom: 8px; }
+  p { color: var(--gris); line-height: 1.5; font-size: 15px; }
+  .codigo { margin: 22px 0; background: white; border-radius: 16px; padding: 18px; text-align: center; box-shadow: 0 2px 10px rgba(10,13,31,.06); }
+  .codigo small { display: block; font-size: 12px; font-weight: 700; color: var(--gris); text-transform: uppercase; letter-spacing: .5px; }
+  .codigo b { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 34px; letter-spacing: 6px; margin-top: 6px; }
+  .btn { display: block; width: 100%; text-align: center; padding: 16px; border-radius: 30px; background: var(--azul); color: white; font-weight: 700; font-size: 16px; text-decoration: none; border: none; cursor: pointer; }
+  .btn.sec { background: white; color: var(--tinta); border: 1.5px solid #e2e4ee; margin-top: 10px; }
+  .pasos { margin-top: 26px; background: white; border-radius: 16px; padding: 16px 18px; }
+  .pasos h2 { font-size: 15px; margin-bottom: 8px; }
+  .pasos ol { padding-left: 20px; color: var(--gris); line-height: 1.7; font-size: 14px; }
+  #error { display: none; text-align: center; margin-top: 40px; }
+</style>
+</head>
+<body>
+<header>PADELVE</header>
+<main>
+  <div id="ok">
+    <h1>Te invitaron a un torneo</h1>
+    <p>Abre PadelVE para unirte. Si es tu primera vez, crea tu cuenta y te inscribiremos al terminar.</p>
+    <div class="codigo"><small>Código del torneo</small><b id="codigo">······</b></div>
+    <a class="btn" id="abrir" href="#">Abrir en PadelVE</a>
+    <button class="btn sec" id="copiar">Copiar código</button>
+    <div class="pasos">
+      <h2>¿No se abrió la app?</h2>
+      <ol>
+        <li>Abre PadelVE.</li>
+        <li>Ve a <b>Competir</b>.</li>
+        <li>En <b>"¿Tienes un código?"</b> escribe el código de arriba y toca <b>Unirme</b>.</li>
+      </ol>
+      <p style="margin-top:10px">¿Aún no tienes la app? PadelVE estará pronto en Google Play y App Store. Mientras tanto, pídele la app a quien te invitó.</p>
+    </div>
+  </div>
+  <div id="error"><h1>Enlace incompleto</h1><p>Pide a quien te invitó que te vuelva a enviar el enlace.</p></div>
+</main>
+<script>
+  (function () {
+    var codigo = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (codigo.length < 4) { document.getElementById('ok').style.display = 'none'; document.getElementById('error').style.display = 'block'; return; }
+    document.getElementById('codigo').textContent = codigo;
+    var esquema = 'app.padelve.mobile://torneo/' + codigo;
+    var android = /android/i.test(navigator.userAgent);
+    var sinApp = /[?&]sinapp=1/.test(location.search);
+    var fallback = location.origin + location.pathname + '?sinapp=1#' + codigo;
+    var destino = android
+      ? 'intent://torneo/' + codigo + '#Intent;scheme=app.padelve.mobile;package=app.padelve.mobile;S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end'
+      : esquema;
+    var abrir = document.getElementById('abrir');
+    abrir.href = destino;
+    // Intentar abrir la app automáticamente (si no está instalada, se queda en esta página)
+    if (!sinApp) setTimeout(function () { location.href = destino; }, 300);
+    document.getElementById('copiar').onclick = function () {
+      var b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(codigo) : Promise.reject()).then(function () { b.textContent = 'Código copiado'; }, function () { b.textContent = codigo; });
+    };
+  })();
+</script>
+</body>
+</html>
