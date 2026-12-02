@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Invitación a PadelVE</title>
-<meta name="description" content="Te invitaron a un torneo en PadelVE">
-<meta property="og:title" content="Te invitaron a un torneo en PadelVE">
+<meta name="description" content="Te invitaron a PadelVE">
+<meta property="og:title" content="Te invitaron a PadelVE">
 <meta property="og:description" content="Toca para unirte desde la app">
 <meta name="robots" content="noindex">
 <style>
@@ -31,16 +31,16 @@
 <header>PADELVE</header>
 <main>
   <div id="ok">
-    <h1>Te invitaron a un torneo</h1>
-    <p>Abre PadelVE para unirte. Si es tu primera vez, crea tu cuenta y te inscribiremos al terminar.</p>
-    <div class="codigo"><small>Código del torneo</small><b id="codigo">······</b></div>
+    <h1 id="titulo">Te invitaron a un torneo</h1>
+    <p id="texto">Abre PadelVE para unirte. Si es tu primera vez, crea tu cuenta y te inscribiremos al terminar.</p>
+    <div class="codigo"><small id="tipo-codigo">Código del torneo</small><b id="codigo">······</b></div>
     <a class="btn" id="abrir" href="#">Abrir en PadelVE</a>
     <button class="btn sec" id="copiar">Copiar código</button>
     <div class="pasos">
       <h2>¿No se abrió la app?</h2>
       <ol>
         <li>Abre PadelVE.</li>
-        <li>Ve a <b>Competir</b>.</li>
+        <li id="paso-donde">Ve a <b>Competir</b>.</li>
         <li>En <b>"¿Tienes un código?"</b> escribe el código de arriba y toca <b>Unirme</b>.</li>
       </ol>
       <p style="margin-top:10px">¿Aún no tienes la app? PadelVE estará pronto en Google Play y App Store. Mientras tanto, pídele la app a quien te invitó.</p>
@@ -53,6 +53,12 @@
     var codigo = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (codigo.length < 4) { document.getElementById('ok').style.display = 'none'; document.getElementById('error').style.display = 'block'; return; }
     document.getElementById('codigo').textContent = codigo;
+    if (/^G[0-9A-F]{6}$/.test(codigo)) {   // los códigos de grupo empiezan por G
+      document.getElementById('titulo').textContent = 'Te invitaron a un grupo';
+      document.getElementById('texto').textContent = 'Abre PadelVE para entrar al grupo. Si es tu primera vez, crea tu cuenta y te uniremos al terminar.';
+      document.getElementById('tipo-codigo').textContent = 'Código del grupo';
+      document.getElementById('paso-donde').innerHTML = 'Ve a <b>Comunidad → Grupos</b>.';
+    }
     var esquema = 'app.padelve.mobile://torneo/' + codigo;
     var android = /android/i.test(navigator.userAgent);
     var sinApp = /[?&]sinapp=1/.test(location.search);
